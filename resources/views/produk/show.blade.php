@@ -24,8 +24,9 @@
         <h1>{{ $produk->nama_produk }}</h1>
         <p class="price">Rp {{ number_format($produk->harga,0,',','.') }}</p>
         <p><strong>Stok:</strong> {{ $produk->stok }}</p>
-        <p><strong>Kategori:</strong> {{ $produk->kategori->nama_kategori }}</p>
-        <p><strong>Toko:</strong> {{ $produk->toko->nama_toko }}</p>
+        <p><strong>Kategori:</strong> {{ $produk->kategori->nama_kategori ?? '-' }}</p>
+        <p><strong>Toko:</strong> {{ $produk->toko->nama_toko ?? '-' }}</p>
+
         <p><strong>Deskripsi:</strong> {{ $produk->deskripsi ?? '-' }}</p>
 
         <a class="btn-wa" target="_blank"

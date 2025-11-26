@@ -31,6 +31,9 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 | DETAIL PRODUK
 |--------------------------------------------------------------------------
 */
+Route::get('/produk/detail/{id}', [HomeController::class, 'show'])
+     ->name('produk.detail');
+
 Route::get('/produk/{produk}', [HomeController::class, 'show'])->name('produk.show');
 
 /*
@@ -62,14 +65,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/users/pending', [UserController::class, 'pending'])->name('users.pending');
     Route::post('/users/approve/{id}', [UserController::class, 'approve'])->name('users.approve');
 
-    // TOKO
-    Route::resource('tokos', AdminTokoController::class);
+    Route::get('/tokos', [AdminTokoController::class, 'index'])->name('tokos.index');
+    Route::get('/tokos/create', [AdminTokoController::class, 'create'])->name('tokos.create');
+    Route::post('/tokos', [AdminTokoController::class, 'store'])->name('tokos.store');
+    Route::get('/tokos/{id}/edit', [AdminTokoController::class, 'edit'])->name('tokos.edit');
+    Route::put('/tokos/{id}', [AdminTokoController::class, 'update'])->name('tokos.update');
+    Route::delete('/tokos/{id}', [AdminTokoController::class, 'destroy'])->name('tokos.destroy');
 
-    // KATEGORI
-    Route::resource('kategori', KategoriController::class);
+    // KATEGORI (tanpa show)
+    Route::resource('kategori', KategoriController::class)->except(['show']);
 
-    // PRODUK
-    Route::resource('produk', AdminProdukController::class);
+    // PRODUK (tanpa show)
+    Route::resource('produk', AdminProdukController::class)->except(['show']);
 });
 
 /*

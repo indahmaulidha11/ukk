@@ -4,9 +4,77 @@
 
 @section('content')
 
+<style>
+    /* Tema warna keseluruhan */
+    .card-custom {
+        background: #ffffff;
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 4px 10px rgba(255, 107, 129, 0.15);
+    }
+
+    h3 {
+        color: #ff6b81;
+    }
+
+    .btn-primary {
+        background: #ff6b81 !important;
+        border: none !important;
+    }
+
+    .btn-primary:hover {
+        background: #ff4d67 !important;
+    }
+
+    /* Tabel */
+    table.table {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    thead tr {
+        background: #ff6b81;
+        color: white;
+    }
+
+    tbody tr:hover {
+        background: #ffeef1;
+    }
+
+    .badge.bg-warning {
+        background: #ffcc5c !important;
+        color: #443e3e;
+    }
+
+    .badge.bg-success {
+        background: #7cd992 !important;
+    }
+
+    /* Tombol */
+    .btn-warning {
+        background: #ffc048 !important;
+        border: none;
+        color: #3d2e1f !important;
+    }
+
+    .btn-danger {
+        background: #ff4757 !important;
+        border: none !important;
+    }
+
+    .btn-danger:hover {
+        background: #e84141 !important;
+    }
+
+    .btn-success {
+        background: #2ed573 !important;
+        border: none;
+    }
+</style>
+
 <div class="p-4" style="background:#fff6f6; border-radius:15px;">
 
-    <div class="card border-0 shadow-sm" style="border-radius:15px;">
+    <div class="card card-custom">
         <div class="card-body">
 
             <h3 class="fw-bold mb-4">Daftar Pengguna</h3>
@@ -49,7 +117,7 @@
 
                             <td>
 
-                                {{-- TOMBOL APPROVE --}}
+                                {{-- APPROVE --}}
                                 @if($user->status == 'pending')
                                 <form action="{{ route('admin.users.approve', $user->id) }}"
                                       method="POST"
@@ -62,13 +130,13 @@
                                 </form>
                                 @endif
 
-                                {{-- TOMBOL EDIT --}}
+                                {{-- EDIT --}}
                                 <a href="{{ route('admin.users.edit',$user->id) }}"
                                    class="btn btn-sm btn-warning px-3">
                                    Edit
                                 </a>
 
-                                {{-- TOMBOL HAPUS --}}
+                                {{-- HAPUS --}}
                                 <form action="{{ route('admin.users.destroy',$user->id) }}"
                                       method="POST"
                                       class="d-inline">

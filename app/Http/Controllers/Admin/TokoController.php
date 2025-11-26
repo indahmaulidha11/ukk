@@ -33,10 +33,8 @@ class TokoController extends Controller
             'gambar' => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
         ]);
 
-        // Data yg akan disimpan
         $data = $request->only('nama_toko', 'deskripsi', 'kontak_toko', 'alamat', 'id_user');
 
-        // Upload gambar jika ada
         if ($request->hasFile('gambar')) {
             $data['gambar'] = $request->file('gambar')->store('toko', 'public');
         }
@@ -69,7 +67,7 @@ class TokoController extends Controller
         $data = $request->only('nama_toko', 'deskripsi', 'kontak_toko', 'alamat', 'id_user');
 
         if ($request->hasFile('gambar')) {
-            // hapus gambar lama
+
             if ($toko->gambar && Storage::disk('public')->exists($toko->gambar)) {
                 Storage::disk('public')->delete($toko->gambar);
             }
@@ -79,7 +77,7 @@ class TokoController extends Controller
 
         $toko->update($data);
 
-        return redirect()->route('admin.toko.index')->with('success', 'Toko berhasil diperbarui!');
+        return redirect()->route('admin.tokos.index')->with('success', 'Toko berhasil diperbarui!');
     }
 
     public function destroy($id)
@@ -92,6 +90,6 @@ class TokoController extends Controller
 
         $toko->delete();
 
-        return redirect()->route('admin.toko.index')->with('success', 'Toko berhasil dihapus!');
+        return redirect()->route('admin.tokos.index')->with('success', 'Toko berhasil dihapus!');
     }
 }

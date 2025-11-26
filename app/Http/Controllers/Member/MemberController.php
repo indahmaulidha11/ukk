@@ -3,166 +3,49 @@
 namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Toko;
 use App\Models\Produk;
-use Illuminate\Support\Facades\Auth;
 
 class MemberController extends Controller
 {
-    // ========================
-    // DASHBOARD
-    // ========================
     public function dashboard()
     {
         $userId = Auth::id();
 
-        // Ambil toko milik user
         $toko = Toko::where('id_user', $userId)->first();
-
-        // Ambil produk berdasarkan toko
-        $produk = $toko
-            ? Produk::where('id_toko', $toko->id)->get()
-            : collect();
+        $produk = $toko ? Produk::where('id_toko', $toko->id)->get() : collect();
 
         return view('member.dashboard', compact('toko', 'produk'));
     }
+    public function store(Request $request)
+{
+    $request->validate([
+        'nama_produk' => 'required',
+        'id_kategori' => 'required',
+        'harga' => 'required|numeric',
+        'stok' => 'required|numeric',
+        'deskripsi' => 'required',
+        'gambar' => 'nullable|image|max:2048',
+    ]);
 
+    $toko = Toko::where('id_user', Auth::id())->firstOrFail();
 
-    // ========================
-    // TOKO
-    // ========================
-    public function toko()
-    {
-        $userId = Auth::id();
-        $toko = Toko::where('id_user', $userId)->first();
+    $gambar = $request->hasFile('gambar')
+        ? $request->file('gambar')->store('produk', 'public')
+        : null;
 
-        return view('member.toko', compact('toko'));
-    }
+    Produk::create([
+        'id_toko' => $toko->id,             // FIX
+        'id_kategori' => $request->id_kategori,
+        'nama_produk' => $request->nama_produk,
+        'harga' => $request->harga,
+        'stok' => $request->stok,
+        'deskripsi' => $request->deskripsi,
+        'gambar' => $gambar,
+    ]);
 
-    public function tokoTambah()
-    {
-        return view('member.toko_form', ['toko' => null]);
-    }
+    return redirect()->route('member.dashboard')->with('success', 'Produk berhasil ditambahkan!');
+}
 
-    public function tokoSimpan(Request $request)
-    {
-        $userId = Auth::id();
-
-        $toko = new Toko();
-        $toko->id_user = $userId;
-        $toko->nama_toko = $request->nama_toko;
-        $toko->deskripsi = $request->deskripsi;
-        $toko->kontak = $request->kontak;   // FIX nama field
-        $toko->alamat = $request->alamat;
-
-        // upload gambar toko
-        if ($request->hasFile('gambar')) {
-            $toko->gambar = $request->file('gambar')->store('toko', 'public');
-        }
-
-        $toko->save();
-
-        return redirect()->route('member.dashboard')->with('success', 'Toko berhasil dibuat');
-    }
-
-    public function tokoEdit($id)
-    {
-        $toko = Toko::findOrFail($id);
-
-        if ($toko->id_user != Auth::id()) abort(403);
-
-        return view('member.toko_form', compact('toko'));
-    }
-
-    public function tokoUpdate(Request $request, $id)
-    {
-        $toko = Toko::findOrFail($id);
-
-        if ($toko->id_user != Auth::id()) abort(403);
-
-        $toko->nama_toko = $request->nama_toko;
-        $toko->deskripsi = $request->deskripsi;
-        $toko->kontak = $request->kontak;
-        $toko->alamat = $request->alamat;
-
-        if ($request->hasFile('gambar')) {
-            $toko->gambar = $request->file('gambar')->store('toko', 'public');
-        }
-
-        $toko->save();
-
-        return redirect()->route('member.dashboard')->with('success', 'Toko berhasil diupdate');
-    }
-
-
-    // ========================
-    // PRODUK
-    // ========================
-    public function produkTambah()
-    {
-        $toko = Toko::where('id_user', Auth::id())->first();
-
-        return view('member.produk_form', [
-            'produk' => null,
-            'toko' => $toko
-        ]);
-    }
-
-    public function produkSimpan(Request $request)
-    {
-        $toko = Toko::where('id_user', Auth::id())->firstOrFail();
-
-        $produk = new Produk();
-        $produk->id_toko = $toko->id;
-        $produk->nama_produk = $request->nama_produk;
-        $produk->kategori = $request->kategori;
-        $produk->harga = $request->harga;
-        $produk->stok = $request->stok;
-        $produk->deskripsi = $request->deskripsi;
-
-        // upload gambar produk
-        if ($request->hasFile('gambar')) {
-            $produk->gambar = $request->file('gambar')->store('produk', 'public');
-        }
-
-        $produk->save();
-
-        return redirect()->route('member.dashboard')->with('success', 'Produk berhasil ditambahkan');
-    }
-
-    public function produkEdit($id)
-    {
-        $produk = Produk::findOrFail($id);
-        $toko = Toko::where('id_user', Auth::id())->first();
-
-        return view('member.produk_form', compact('produk', 'toko'));
-    }
-
-    public function produkUpdate(Request $request, $id)
-    {
-        $produk = Produk::findOrFail($id);
-
-        $produk->nama_produk = $request->nama_produk;
-        $produk->kategori = $request->kategori;
-        $produk->harga = $request->harga;
-        $produk->stok = $request->stok;
-        $produk->deskripsi = $request->deskripsi;
-
-        if ($request->hasFile('gambar')) {
-            $produk->gambar = $request->file('gambar')->store('produk', 'public');
-        }
-
-        $produk->save();
-
-        return redirect()->route('member.dashboard')->with('success', 'Produk berhasil diupdate');
-    }
-
-    public function produkHapus($id)
-    {
-        $produk = Produk::findOrFail($id);
-        $produk->delete();
-
-        return redirect()->route('member.dashboard')->with('success', 'Produk berhasil dihapus');
-    }
 }
